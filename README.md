@@ -4,6 +4,16 @@ A portfolio project combining a realistic Order-to-Cash analytics database with 
 
 ![O2C Process Flow](https://img.shields.io/badge/Process-Order%20to%20Cash-blue) ![Database](https://img.shields.io/badge/Database-MySQL%208.0-orange) ![Records](https://img.shields.io/badge/Dataset-500%2B%20Orders-green)
 
+## Invoice reconciliation · 发票与回款核对
+
+**Would you clear a ¥700 invoice if the amount matches but the payer is different?** Open the offline demo and look up F007. It flags the mismatch, preserves both source rows and leaves the balance open for review.
+
+[Download the offline trial (ZIP)](https://github.com/BarryZhong1/O2C-Sql-Analytics-Database/raw/refs/heads/main/reconciliation/downloads/O2C-Trial.zip) · [51-second walkthrough (MP4)](https://github.com/BarryZhong1/O2C-Sql-Analytics-Database/raw/refs/heads/main/reconciliation/downloads/O2C-Walkthrough.mp4) · [中文使用说明](reconciliation/) · [Benchmarks and development log](reconciliation/DEVELOPMENT.md)
+
+解压后双击 `O2C-Check.html`，即可用内置模拟数据练习。无需登录、数据库或大模型。已启动本项目 FastAPI 的用户也可从主页进入「发票核对」。
+
+The reconciliation module passed 55 business scenarios. On 1,000 synthetic invoices, summing by invoice ID falsely cleared 30 invoices. The guarded rules falsely cleared none. The tool supports human review and makes no ledger entries.
+
 ## 📋 Project Overview
 
 This project provides a complete Order-to-Cash (O2C) database system that tracks the entire customer transaction lifecycle from order placement through cash collection. It includes realistic sample data and pre-built analytical views for business intelligence.

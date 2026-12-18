@@ -1,0 +1,71 @@
+'use strict';
+// Independent, hand-specified examples. No production data or ledger writes.
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const page=fs.readFileSync(process.argv[2]||path.join(__dirname,'../../agent/app/static/O2C-Check.html'),'utf8');
+const env={module:{exports:{}},TextEncoder};vm.runInNewContext(page.match(/<script id="engine">([\s\S]*?)<\/script>/)[1],env);
+const e=env.module.exports,rows=[],h1='发票号,订单号,客户编码,开票日,到期日,应收金额,币种',h2='流水号,发票号,客户编码,回款日,回款金额,币种';
+const i=(id='A',amt='100',cust='C',due='2026-11-20',start='2026-11-01',ccy='CNY')=>[id,'O'+id,cust,start,due,amt,ccy].join(',');
+const p=(amt='100',id='R',inv='A',cust='C',day='2026-11-20',ccy='CNY')=>[id,inv,cust,day,amt,ccy].join(',');
+const run=(pay=[p()],inv=[i()],cut='2026-11-30')=>e.run([h1,...inv].join('\n'),[h2,...pay].join('\n'),cut);
+function test(name,want,fn){try{const got=fn();assert.deepEqual(JSON.parse(JSON.stringify(got)),want);rows.push({name,want,got,pass:true})}catch(err){rows.push({name,want,pass:false,why:err.message.slice(0,300)})}}
+function blocked(name,f,reason){test(name,'blocked',()=>{try{f()}catch(err){if(reason.test(err.message))return 'blocked';throw err}return 'accepted'})}
+function st(r){return [r.st.cleared,r.st.review,r.st.quarantine,r.st.due,r.st.over,r.st.late,r.st.future]}
+function review(n,pr,ir=[i()]){test(n,[0,1,pr.length,0,0,0,0],()=>st(run(pr,ir)))}
+test('01 正常全额回款',[1,0,0,0,0,0,0],()=>st(run()));
+test('02 分批收款 0.10 + 99.90',[1,0,0,0,0,0,0],()=>st(run([p('0.10'),p('99.90','R2')])));
+test('03 少一分不核平',[0,0,0,1,0,1,0],()=>st(run([p('99.99')])));
+test('04 超收不抵另一客户欠款',[0,0,0,10000,10000,10000,0],()=>st(run([p('200')],[i(),i('B','100','Y')])));
+test('05 无回款表只有表头',[0,0,0,10000,0,10000,0],()=>st(run([])));
+test('06 部分回款和跨期余款',[0,0,0,4000,0,4000,1],()=>st(run([p('60'),p('40','P2','A','C','2026-12-01')])));
+test('07 到期日当天不逾期',0,()=>run([],[i()],'2026-11-20').inv[0].days);
+test('08 次日逾期一天',1,()=>run([],[i()],'2026-11-21').inv[0].days);
+test('09 截止当天付款计入',10000,()=>run([p('100','R','A','C','2026-11-30')]).st.paid);
+review('10 开票前预收需人工核实',[p('100','R','A','C','2026-10-31')]);
+review('11 客户不一致',[p('100','R','A','X')]);
+review('12 缺付款人冻结同票有效款',[p('60'),p('40','R2','A','')]);
+review('13 同票重复流水两条都保留',[p('50'),p('50')]);
+test('14 跨票重复流水均冻结',[0,2,2,0,0,0,0],()=>st(run([p(),p('100','R','B')],[i(),i('B')])));
+test('15 票号重复不得选取首张',[0,2,1,0,0,0,0],()=>st(run([p()],[i(),i()])));
+test('16 找不到票据的流水',[0,0,1,10000,0,10000,0],()=>st(run([p('100','P','X')])));
+test('17 一笔合并支付不自动拆分',[0,0,1,20000,0,20000,0],()=>st(run([p('200','P','A+B')],[i(),i('B')])));
+review('18 负数冲销不得冲抵原付款',[p(),p('-10','R2')]);
+review('19 外币不自动换算',[p('100','P','A','C','2026-11-11','USD')]);
+review('20 发票币种为空',[p()],[i('A','100','C','2026-11-20','2026-11-01','')]);
+test('21 手续费未证实只记短款',200,()=>run([p('98')]).st.due);
+review('22 多于两位小数拒绝舍入',[p('100.001')]);
+review('23 科学计数法金额拒绝',[p('1e2')]);
+review('24 非法日期',[p('100','R','A','C','2026-02-29')]);
+test('25 有效闰日及跨月天数',1,()=>run([],[i('A','100','C','2024-02-29','2024-02-01')],'2024-03-01').inv[0].days);
+test('26 编号前导零不可折叠',[0,0,1,10000,0,10000,0],()=>st(run([p('100','P','1')],[i('001')])));
+test('27 全角公式前缀在导出时转义',true,()=>e.csv([['＝SUM(1)']]).includes("'＝SUM"));
+blocked('28 重复字段别名阻断',()=>e.parse(h1+',含税总额','I'),/重复/);
+blocked('29 引号不闭合阻断',()=>e.parse(h1+'\n"abc','I'),/引号|换行/);
+test('30 制表符与换列顺序','A',()=>e.parse('渠道\t订单号\n线上\tA','C')[0].v[0]);
+test('31 渠道名含逗号与转义双引号','a,"b"',()=>e.parse('订单号,渠道\nO1,"a,""b"""','C')[0].v[1]);
+blocked('32 单一订单的渠道冲突',()=>e.byChannel(run().inv,[['OA','甲'],['OA','乙']]),/冲突/);
+test('33 无渠道时保留欠款与未知经销',[10000,null],()=>{const r=run([]),g=e.byChannel(r.inv,[]);return [g[0].due,e.summary(r.st,g).dealerDue]});
+test('34 已知零元经销余额',0,()=>{const r=run();return e.summary(r.st,e.byChannel(r.inv,[['OA','经销']])).dealerDue});
+blocked('35 文件少一行',()=>e.controls(run(),{np:'2'}),/不符/);
+blocked('36 票面控制总额相差一分',()=>e.controls(run(),{ti:'100.01'}),/不符/);
+blocked('37 付款控制总额含负数',()=>e.controls(run([p('-10')]),{tp:'10'}),/无法校验/);
+test('38 真正空流水且来源为零',2,()=>e.controls(run([]),{np:'0',tp:'0'}));
+test('39 同额合法分次到账不同流水号',[1,0,0,0,0,0,0],()=>st(run([p('50','P1'),p('50','P2')])));
+test('40 一张订单两张票且渠道重复',[2,20000],()=>{let r=run([],[i(),i('B').replace('OB','OA')]);let [g]=e.byChannel(r.inv,[['OA','门店'],['OA','门店']]);return [g.total,g.due]});
+blocked('41 撤销流水含状态字段',()=>e.run(h1+'\n'+i(),h2+',支付状态\n'+p()+',已撤销','2026-11-30'),/状态|业务字段/);
+blocked('42 已作废发票字段不可忽略',()=>e.run(h1+',是否作废\n'+i()+',是',h2+'\n'+p(),'2026-11-30'),/作废|业务字段/);
+blocked('43 收支方向未厘清',()=>e.parse(h2+',收支方向\n'+p()+',支出','P'),/方向|业务字段/);
+blocked('44 银行退款交易需先拆出',()=>e.parse(h2+',transaction_type\n'+p()+',refund','P'),/transaction_type|业务字段/);
+test('45 中文编号与全额到账',1,()=>run([p('100','沪R1','发票甲')],[i('发票甲')]).st.cleared);
+test('46 超过 50000 行阻断',true,()=>{assert.throws(()=>e.parse(h2+'\n'+(p()+'\n').repeat(50001),'P'),/50,000/);return true});
+test('47 金额上边界保留到分',9999999999,()=>run([p('99999999.99')],[i('A','99999999.99')]).st.paid);
+review('48 零元回款不视为支付',[p('0')]);
+test('49 未核金额保持空值',[null,null,null],()=>{const f=run([p('-5')]).inv[0];return [f.paid,f.balance,f.days]});
+test('50 开票日期超过截止日',1,()=>run([],[i('A','100','C','2026-12-20','2026-12-01')]).st.review);
+test('51 同日同额不同参考号显示复核提示',true,()=>{const r=run([p('50','X'),p('50','Y')]);return !!r.inv[0].notice&&e.report(r,'inv').includes('复核银行凭证')});
+test('52 不同日的等额款不触发同日提示',false,()=>!!run([p('50'),p('50','Y','A','C','2026-11-21')]).inv[0].notice);
+blocked('53 未定义业务列不得静默忽略',()=>e.parse(h2+',Custom_Flag\n'+p()+',1','P'),/业务字段/);
+test('54 两个不同客户同额分别核对',2,()=>run([p(),p('100','R2','B','C2')],[i(),i('B','100','C2')]).st.cleared);
+test('55 公式样式的渠道名只导出为文本',true,()=>{let r=run();r.groups=e.byChannel(r.inv,[['OA','=SUM(2)']]);return e.channelsReport(r).includes("'=SUM(2)")});
+const failures=rows.filter(r=>!r.pass);
+console.log(JSON.stringify({candidate:crypto.createHash('sha256').update(page).digest('hex'),passed:rows.length-failures.length,total:rows.length,rows},null,2));
+if(failures.length){console.error(failures);process.exitCode=1}

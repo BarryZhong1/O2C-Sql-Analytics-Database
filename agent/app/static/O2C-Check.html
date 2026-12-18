@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>发票与回款核对 · O2C</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#1a3346;font:14px/1.55 system-ui,"Microsoft Yahei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header{background:#122d42;color:white}header>div,main{max-width:1210px;margin:auto;padding:20px 30px}header>div,.row,.controls,.tiles,.tools,.nav,.end{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.mark{display:grid;place-items:center;font:700 13px system-ui;letter-spacing:.5px;background:#8de0ca;color:#0d3543;height:36px;width:48px;border-radius:7px}h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:17px}.sub{color:#bce2df;font-size:13px}.sub b{color:#81e6c8}button,.pick,select,input,textarea{font:inherit;border:1px solid #cbd6db;background:white;color:#18364b;border-radius:7px;padding:8px 13px}button,.pick{cursor:pointer;font-weight:550;text-align:center}button:hover,.pick:hover{background:#e7f3f2;color:#00594f}button:disabled{opacity:.5;cursor:auto}button:focus-visible,input:focus-visible,.pick:focus-within,textarea:focus-visible{outline:3px solid #72baca}.primary{color:white;background:#007567;border-color:#007567}.primary:hover{color:white;background:#00594f}.link{background:transparent;border:0;color:#00695c;padding:5px 2px}small,.muted{font-size:13px;color:#546b78}.nav{margin:0 0 12px}.tools{justify-content:flex-start}.panel{background:white;border:1px solid #d6e1e3;border-radius:12px;padding:17px 20px;margin-bottom:15px}.pill{display:inline-block;border-radius:5px;background:#e0f1eb;color:#126653;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap}.amber{color:#8d4c0c;background:#fff0d4}.red{color:#9c3331;background:#fce8e6}.gray{color:#435d72;background:#e9eff4}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 13px}.box{background:#f7f9fa;padding:11px 14px;border:1px solid #dfe7e8;border-radius:8px}.pick{font-size:13px;padding:5px 10px;position:relative;overflow:hidden}.pick input{width:100%;height:100%;position:absolute;inset:0;opacity:0;cursor:pointer}.desc{font-size:12px;color:#516b7d;overflow-wrap:anywhere;margin-top:6px}.box details{font-size:13px;margin-top:5px}.box summary,summary{cursor:pointer;color:#00695c;font-weight:550}textarea{width:100%;resize:vertical;min-height:116px;white-space:pre;font:13px/1.6 monospace;margin-top:7px}#help{margin:0 0 13px}#help p{margin:6px 0}#help[open]{padding:12px;background:white;border-radius:7px}#confirm{display:flex;align-items:center;gap:6px;font-size:13px}input[type=checkbox]{accent-color:#007567;width:17px;height:17px}.tiles{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 13px}.tile{background:#fff;border:1px solid #d9e4e6;border-radius:10px;padding:14px 17px;min-width:0}.tile span,.tile small{display:block;color:#536977;font-size:13px}.tile strong{display:block;font-weight:700;font-size:clamp(18px,2.05vw,28px);margin:2px 0;overflow-wrap:anywhere}.tile:nth-child(2) strong{color:#007567}.tile:nth-child(4) strong{color:#9b4c0d}.hint{padding:12px 16px;background:#fff4df;color:#6d481a;border-radius:7px;margin-bottom:12px;font-size:13px;line-height:1.75;overflow-wrap:anywhere}.normal{background:#ddf3ec;color:#135546}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{border-color:transparent;color:#476173}.tabs .on{background:#def3ed;color:#00685a}.scroll{overflow:auto;margin:12px -20px 0;max-height:560px}table{border-spacing:0;width:100%;text-align:left;background:white;font-size:13px;white-space:nowrap}td,th{padding:11px 13px;border-bottom:1px solid #e7edef}th{background:#edf3f6;color:#435a69;font-weight:600;position:sticky;top:0}td:first-child,th:first-child{padding-left:20px}td:last-child{white-space:normal;min-width:190px;max-width:318px;overflow-wrap:anywhere}tbody tr:hover{background:#f9fbfc}.num{text-align:right}.end{margin-top:12px}#query{max-width:194px}.foot{color:#576b77;font-size:12.5px;margin:16px 0 28px}.controls{justify-content:flex-start;margin-top:12px}#msg{color:#92351d;font-weight:500;margin:8px 0}#msg:empty{display:none}#balance{padding:10px 0 0;font-size:13px;color:#415f70}#period{color:#4c687b;font-size:13px;margin-bottom:8px}[hidden]{display:none!important}
+@media(max-width:820px){header>div,main{padding:16px}.inputs{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.panel{padding:14px}.scroll{margin:10px -14px 0}.tile{padding:10px}h1{font-size:17px}.tools{gap:8px}.sub{font-size:12px}.box{padding:9px}.pick{padding:5px 9px}}
+@media print{.nav,#help,#imports,.controls,.end,.noPrint,.foot{display:none!important}body{background:white}.scroll{max-height:none;overflow:visible}table{white-space:normal;font-size:9px}td,th{padding:3px}.tiles{grid-template-columns:repeat(4,1fr)}.tile strong{font-size:14px}}
+body{background:#f4f7f8}header{background:#103448}header>div{padding-top:17px;padding-bottom:17px}.mark{letter-spacing:1px}.nav{gap:9px}
+.inputs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.box{min-width:0}.box .row{gap:8px}.box .tools{gap:10px}.box strong{font-size:14px}.box details[open] textarea{font-size:12px}
+#channels{padding:0;overflow:hidden}.channelTop{padding:15px 20px 10px}.channelTop p{font-size:13px;color:#506b78;margin-top:3px}
+#channelTable{max-height:290px;overflow:auto}#channelTable td:last-child{min-width:80px;white-space:nowrap}#channelTable td:first-child{max-width:250px;overflow-wrap:anywhere;white-space:normal}
+#channelTable th{z-index:1}#channelTable td,#channelTable th{padding-top:9px;padding-bottom:9px}
+.share{width:28%}.track{height:8px;border-radius:5px;min-width:85px;background:#e7eeef;overflow:hidden}.track i{display:block;height:8px;background:#187d73}.barLabel{display:grid;grid-template-columns:1fr 58px;gap:10px;align-items:center}.barLabel span{font-size:12px;text-align:right;color:#496573}
+#msg{line-height:1.7}#period{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}.tile:nth-child(3) strong{color:#154f95}.pill{border-radius:6px}
+#jump{margin:0 0 12px;display:flex;gap:14px;flex-wrap:wrap}#jump button{font-size:13px}#detail{scroll-margin:12px}.box .link{font-size:12px}
+@media(max-width:1000px){.inputs{grid-template-columns:1fr}.box .tools{gap:12px}}
+@media(max-width:650px){.tools{max-width:100%;flex-wrap:wrap}.nav button,.tools button{font-size:13px}.brand h1{font-size:18px}.panel{padding:14px}.tile{padding:11px}.tiles{gap:9px}.tile small{font-size:12px}#start{width:100%}.box strong{font-size:13px}.share{display:none}.channelTop{padding:14px}#channelTable td,#channelTable th{padding:8px}.box .row{gap:6px}#query{width:100%}#confirm input{flex-shrink:0}}
+@media print{#jump,#outc{display:none}.scroll,#channelTable{max-height:none}}
+#sourceCheck{padding:0 0 12px;color:#3b5365;font-size:13px}#sourceCheck p{margin:6px 0}#sourceCheck summary{width:fit-content}.checkGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 0}.checkGrid label{display:grid;gap:5px}.checkGrid input{max-width:100%;min-width:0}
+#notes{border-left:4px solid #257e72;padding:14px 18px}#summaryText{white-space:pre-wrap;font:14px/1.8 system-ui,"PingFang SC",sans-serif;color:#264358;margin:7px 0 3px}
+#controlStatus{color:#52697c;font-size:12px;font-weight:500}#notes details{font-size:13px;margin-top:8px}#notes details p{margin:6px 0;color:#446176}
+@media(max-width:700px){.checkGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.checkGrid label{min-width:0}#notes{padding:14px}.tile strong{font-size:18px}}
+@media print{#notes button,#notes details{display:none}}
+</style></head>
+<body>
+<header><div><div class="brand"><div class="mark">O2C</div><h1>发票与回款核对</h1></div><span class="sub"><b>●</b> 本地离线处理　 /　 只读演示 v0.3.1</span></div></header>
+<main>
+<div class="nav"><span class="tools"><b id="mode" class="pill">模拟样例</b><span class="muted">单一核算主体，人民币，按发票核对</span></span><div class="tools"><button class="link" id="demo">恢复样例</button><button id="reset">清空并导入自己的表</button></div></div>
+<details id="help"><summary>使用说明、字段与核对规则</summary>
+<p>先看样例，再点“清空并导入自己的表”。请在获授权的电脑上使用脱敏副本。两表都要保留表头，编号按文本保存。可从 Excel 或 WPS 复制粘贴，也可另存为 CSV UTF-8。请勿直接导入 xlsx。</p>
+<p>发票表每张票一行，回款表每笔流水一行。回款客户编码必须来自独立核验的付款方，不能照抄发票客户。两表使用同一编码体系，发票号和流水号各自唯一，编号区分大小写，仅去除首尾空白。仅支持同票多笔回款。请先移出跨票合并付款、红字、退款、手续费、汇兑与期初余额不全的账户，单独人工处理。</p>
+<p>日期用 YYYY-MM-DD（2000—2099 年）。金额须为小于 1 亿元的正数，最多两位小数，不带千位分隔符。币种填 CNY。开票日至截止日内，按发票号与客户编码汇总到分。差一分也不会对平。到期日当天不逾期。逾期按截止日减到期日计算。</p>
+<p>异常流水及其关联发票整体隔离。未找到唯一发票的流水请在回款明细中处理。有效跨期回款不参与本期。若有待复核项、缺失历史或数据范围不完整，金额只能作为初筛。结果不能用于自动核销、记账或催款。导出文件是新副本，按企业制度保管。刷新页面将重置样例。</p><p>可选渠道表每行一张订单，表头为“订单号,渠道”。留空时全部显示“未映射”。同一订单的相同映射只取一次，不同映射会阻止计算。支持列别名“票据号”“含税总额”“银行流水号”，需确认与模板语义一致。只接收模板列，其他字段会阻断导入。请先核实实际到账、撤销、收支方向与作废状态，再从有效范围生成模板，不可仅删除额外列。</p></details>
+<section class="panel" id="imports">
+<div class="row"><h2>核对数据</h2><label>截止日　<input type="date" id="cut" value="2026-11-30"></label></div>
+<div class="inputs">
+<div class="box"><div class="row"><strong>01　发票台账</strong><div class="tools"><button class="link" id="itpl">下载模板</button><label class="pick">选择 CSV<input type="file" id="ifile" accept=".csv,.tsv,.txt"></label></div></div><p id="isrc" class="desc"></p><details id="idet"><summary>查看或粘贴 Excel 数据</summary><textarea aria-label="发票表" spellcheck="false" autocomplete="off" id="i"></textarea></details></div>
+<div class="box"><div class="row"><strong>02　回款流水</strong><div class="tools"><button class="link" id="ptpl">下载模板</button><label class="pick">选择 CSV<input type="file" id="pfile" accept=".csv,.tsv,.txt"></label></div></div><p id="psrc" class="desc"></p><details id="pdet"><summary>查看或粘贴 Excel 数据</summary><textarea aria-label="回款表" spellcheck="false" autocomplete="off" id="p"></textarea></details></div>
+<div class="box"><div class="row"><strong>03　订单渠道 <small>选填</small></strong><div class="tools"><button class="link" id="ctpl">下载模板</button><label class="pick">选择 CSV<input type="file" id="cfile" accept=".csv,.tsv,.txt"></label></div></div><p id="csrc" class="desc"></p><details id="cdet"><summary>查看或粘贴 Excel 数据</summary><textarea aria-label="渠道表" placeholder="订单号,渠道" spellcheck="false" autocomplete="off" id="c"></textarea></details></div>
+</div>
+<details id="sourceCheck"><summary>校验来源行数和原始金额（选填，建议使用）</summary>
+<p>从业务系统另取同一批次的控制数，行数不含表头和空行。金额为全部原始行合计，含重复、跨期和待复核行，人民币元。只核验已填写的项目。来源一致也无法排除同额替换，请复核例外。</p>
+<div class="checkGrid"><label>发票行数<input id="ni" inputmode="numeric" autocomplete="off" placeholder="例如 8"></label><label>流水行数<input id="np" inputmode="numeric" autocomplete="off" placeholder="例如 10"></label><label>发票原始总额（元）<input id="ti" inputmode="decimal" autocomplete="off" placeholder="例如 14200"></label><label>流水原始总额（元）<input id="tp" inputmode="decimal" autocomplete="off" placeholder="例如 12640"></label></div></details>
+<div class="row"><label id="confirm"><input type="checkbox" id="ack">已确认同一主体、期间完整，付款客户已独立核验。</label><button class="primary" id="start">开始核对</button></div>
+<div id="msg" role="alert"></div>
+</section>
+<div id="results" hidden>
+<div id="period"></div><div class="tiles" id="tiles"></div>
+<div id="hint" class="hint"></div>
+<div id="jump"><button class="link" id="flagI">查看待复核发票 ↓</button><button class="link" id="flagP">查看隔离流水 ↓</button></div>
+<section class="panel" id="channels"><div class="row channelTop"><div><h2>渠道余额</h2><p id="mapping"></p></div><button id="outc">导出渠道汇总</button></div>
+<div id="channelTable"><table><thead><tr><th>渠道</th><th class="num">发票</th><th class="num">待复核</th><th class="num">未收（元）</th><th class="share">占全部未收</th><th class="num">超收（元）</th></tr></thead><tbody id="breakdown"></tbody></table></div></section>
+<section class="panel" id="notes"><div class="row"><h2>经营摘要　<small>按当前规则生成</small></h2><button id="outSummary">导出摘要 TXT</button></div>
+<div id="summaryText"></div>
+<details><summary>追溯数字与限制</summary><p>计入回款、未收和超收按发票余额中的相应金额列分别求和。逾期只含逾期天数大于零的未收金额。待复核发票金额留空。</p><p>发票复核数见“发票余额”。隔离流水、跨期流水分别对应“回款去向”的待复核、跨期行数。经销未收只取“渠道余额”中名称恰为“经销”的一行。未映射部分不作推断。</p><p>同日、同票、同额且流水号不同的款项会逐笔计入。它们可能是合法分次付款，也可能是重复入账。请核对独立银行流水号。跨票合并付款、手续费、退货退款和外币需另行核实。结果仅供复核。</p></details></section>
+<section class="panel" id="detail">
+<div class="row"><div class="tabs"><button id="inv" class="on">发票余额</button><button id="pay">回款去向</button></div><div class="tools noPrint"><button id="outi">导出全量发票</button><button id="outp">导出全量回款</button></div></div>
+<div id="balance"></div>
+<div class="controls"><select aria-label="筛选状态" id="filter"></select><input type="search" id="query" placeholder="查票号、流水或客户" aria-label="搜索"><span id="count" class="muted"></span></div>
+<div class="scroll"><table><thead id="thead"></thead><tbody id="body"></tbody></table></div>
+<div class="end"><small>源行含表头。待复核金额不计入汇总。导出包含全部行。</small><span class="tools"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></span></div>
+</section></div>
+<div class="foot">没有网络请求，不写回账套。每表最多 50,000 行、12 MB。页面不保存核对历史。若需留档，请导出两张表并分别核对源表总数。</div>
+<noscript>本工具需要 JavaScript。请下载后用电脑浏览器打开。</noscript>
+</main>
+<script id="engine">"use strict";
+const Reconcile=(()=>{
+ const I=['发票号','订单号','客户编码','开票日','到期日','应收金额','币种'],P=['流水号','发票号','客户编码','回款日','回款金额','币种'];
+ const C=['订单号','渠道'];
+ const alias={channel:'渠道','票据号':'发票号','含税总额':'应收金额','银行流水号':'流水号',invoice_id:'发票号',order_id:'订单号',customer_id:'客户编码',invoice_ts:'开票日',due_date:'到期日',total:'应收金额',currency:'币种',payment_id:'流水号',payment_ts:'回款日',amount:'回款金额','客户编号':'客户编码','发票编号':'发票号','应收日期':'到期日','支付流水号':'流水号','付款日期':'回款日','到账日期':'回款日','收款金额':'回款金额'};
+ const MAX=50000;
+ function parse(s,kind){
+  if(s.length>12582912||(s.length>4194304&&typeof TextEncoder!=="undefined"&&new TextEncoder().encode(s).length>12582912))throw Error('单表请控制在 12 MB 以内。');
+  s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  if(/[\u0000\uFFFD]/.test(s))throw Error('发现无法识别的字符。请另存为 CSV UTF-8 或从 Excel 复制。');
+  const sep=s.split('\n',1)[0].includes('\t')?'\t':',',rows=[];let field='',row=[],q=false,closed=false;
+  for(let k=0;k<=s.length;k++){
+   const c=k===s.length?'\n':s[k];
+   if(q){if(k===s.length)throw Error("文件末尾有未闭合的引号，已停止读取。");if(c==='"'){if(s[k+1]==='"'){field+='"';k++}else{q=false;closed=true}}else if(c==='\n')throw Error('不支持单元格内换行，请先清理。');else field+=c;continue}
+   if(c===sep||c==='\n'){
+    row.push(field.trim());if(row.length>40)throw Error('最多 40 列。');field='';closed=false;
+    if(c==='\n'){rows.push(row);row=[]}
+    if(rows.length>MAX+2)throw Error('最多 50,000 行、40 列。');
+   }else if(c==='"'&&!field&&!closed)q=true;
+   else if(closed||c==='"')throw Error('引号格式错误，请使用标准 CSV。');
+   else field+=c;
+  }
+  let head=rows.shift().map(x=>Object.hasOwn(alias,x)?alias[x]:x);
+  const needed=kind==='I'?I:kind==='C'?C:P,tag=kind==='I'?'发票表':kind==='C'?'渠道表':'回款表';
+  if(new Set(head).size!==head.length)throw Error(tag+'表头重复。');
+  const idx=needed.map(h=>head.indexOf(h));
+  if(idx.includes(-1))throw Error(tag+'缺少字段 '+needed.filter((_,i)=>idx[i]<0).join('、'));
+  // Reject unmodelled semantics before interpreting amounts or aggregating.
+  const unrecognized=head.filter(h=>!needed.includes(h));
+  if(unrecognized.length)throw Error(tag+'存在模板以外的业务字段 '+unrecognized.map(h=>h.slice(0,40)||'空列名').join('、')+'。请先核实交易状态、收支方向及退款作废记录，再从有效范围生成模板。请勿只删列后重试。');
+  let out=[];
+  rows.forEach((r,j)=>{
+   if(r.every(x=>!x))return;
+   if(r.length!==head.length)throw Error(tag+'第 '+(j+2)+' 行列数不符，金额请去掉千位分隔符。');
+   out.push({v:idx.map(i=>r[i]),row:j+2});
+  });if(out.length>MAX)throw Error('单表最多 50,000 行。');
+  return out;
+ }
+ function money(v){
+  if(!/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/.test(v))return null;
+  let [a,b='']=v.split('.');let n=Number(a)*100+Number(b.padEnd(2,'0'));return n>0?n:null;
+ }
+ function dt(s){
+  const m=/^(20\d{2})[-/](\d{1,2})[-/](\d{1,2})$/.exec(s);if(!m)return null;
+  const x=Date.UTC(+m[1],+m[2]-1,+m[3]),d=new Date(x);
+  if(+m[2]!==d.getUTCMonth()+1||+m[3]!==d.getUTCDate()||+m[1]!==d.getUTCFullYear())return null;
+  return x/86400000;
+ }
+ function counts(rows){const m=new Map();for(let {v:[id]} of rows)m.set(id,1+(m.get(id)||0));return m}
+ function idok(s){return /^[\p{L}\p{N}_][\p{L}\p{N}_.:/-]{0,79}$/u.test(s)&&!/^\d+(\.\d+)?[Ee][+-]?\d+$/.test(s)}
+ function run(it,pt,cutoff){
+  let asof=dt(cutoff);if(asof===null)throw Error('请填写有效截止日。');
+  const ir=parse(it,'I'),pr=parse(pt,'P');
+  if(!ir.length)throw Error('发票表无数据。');
+  const ic=counts(ir),pc=counts(pr),byId=new Map(),inv=[],pay=[];
+  for(let {v,row} of ir){
+   let [id,order,cust,issued,due,amt,ccy]=v,amount=money(amt),d=dt(issued),end=dt(due),err=[];
+   if(![id,order,cust].every(idok))err.push('发票号、订单号或客户编码无效');
+   if(ic.get(id)>1)err.push('发票号重复');
+   if(amount===null)err.push('应收金额无效');
+   if(ccy!=='CNY')err.push('币种须为 CNY');
+   if(d===null||end===null||d>end)err.push('开票或到期日无效');
+   if(d!==null&&d>asof)err.push('截止日后开票');
+   const f={row,id,order,cust,issued,due,amount,raw:amt,ccy,d,end,err,paid:0,links:[],bad:err.length>0};
+   inv.push(f);if(ic.get(id)===1&&id)byId.set(id,f);
+  }
+  for(let {v,row} of pr){
+   let [pid,id,cust,day,amt,ccy]=v,n=money(amt),date=dt(day),err=[],f=byId.get(id);
+   if(![pid,id,cust].every(idok))err.push('流水号、发票号或客户编码无效');
+   if(pc.get(pid)>1)err.push('流水号重复');
+   if(ccy!=='CNY')err.push('币种须为 CNY');
+   if(n===null)err.push('回款金额无效');
+   if(date===null)err.push('回款日无效');
+   if(!f)err.push(ic.get(id)>1?'发票号不唯一':'找不到唯一发票');
+   else{
+    if(f.bad)err.push('发票基础数据异常');
+    if(f.cust!==cust)err.push('客户不符');
+    if(date!==null&&f.d!==null&&date<f.d)err.push('早于开票日，核查预收');
+   }
+   const status=err.length?'待复核':date>asof?'跨期':'计入';
+   const p={row,pid,id,cust,day,raw:amt,ccy,n,err,status};pay.push(p);
+   if(f){f.links.push(p);if(err.length)f.err.push('回款第'+row+'行 '+err.join('、'))}
+  }
+  let st={total:ir.length,receipts:pr.length,base:0,paid:0,due:0,over:0,late:0,cleared:0,review:0,quarantine:0,future:0,isolated:0,outside:0,known:0,invalid:0,used:0,bridge:0};
+  for(let f of inv){
+   f.balance=null;f.days=null;f.paid=null;
+   if(f.err.length){f.status='待复核';st.review++;for(let p of f.links)if(p.status==='计入'){p.status='待复核';p.err.push('同票其他流水异常，一并隔离')}continue}
+   f.paid=f.links.reduce((s,p)=>s+(p.status==='计入'?p.n:0),0);
+   f.balance=f.amount-f.paid;f.days=f.balance>0?Math.max(0,asof-f.end):0;
+   f.status=f.balance===0?'已对平':f.balance<0?'超收':f.paid?'部分回款':'未回款';
+   if(!f.balance)st.cleared++;st.due+=Math.max(f.balance,0);st.over+=Math.max(-f.balance,0);st.base+=f.amount;st.paid+=f.paid;
+   if(f.days)st.late+=f.balance;
+   // Advisory only. Distinct independent references may be legitimate instalments.
+   if(f.links.length>1){
+    const observed=new Set();
+    for(const x of f.links)if(x.status==='计入'){
+     const key=dt(x.day)+'|'+x.n;
+     if(observed.has(key)){f.notice='同日同额、不同流水号，已逐笔计入，请复核银行凭证';break}
+     observed.add(key);
+    }
+   }
+  }
+  for(const p of pay){
+   const v=p.ccy==='CNY'&&p.n!==null?p.n:0;
+   if(!v)st.invalid++;st.known+=v;
+   if(p.status==='待复核'){st.quarantine++;st.isolated+=v}
+   else if(p.status==='跨期'){st.future++;st.outside+=v}
+   else {st.used++;st.bridge+=v}
+  }
+  if(st.bridge!==st.paid||st.paid+st.isolated+st.outside!==st.known||st.base-st.paid!==st.due-st.over||st.used+st.quarantine+st.future!==st.receipts)throw Error('控制总数不平，已停止。');
+  return {inv,pay,st,cutoff};
+ }
+ const fmt=n=>n===null?'':(n<0?'-':'')+Math.floor(Math.abs(n)/100)+'.'+String(Math.abs(n)%100).padStart(2,'0');
+ function csv(rows){return '\uFEFF'+rows.map(row=>row.map(x=>{
+  let s=String(x??'');if(typeof x==='string'&&(/^[\s]*[=+@\-＝＋＠－]/.test(s)||/^0\d+$|^\d{15,}$/.test(s)))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+ }).join(',')).join('\r\n')}
+ function report(r,k){
+  const rows=k==='inv'?[['截止日','发票源行','发票号','订单号','客户编码','开票日','到期日','币种','应收原值','状态','纳入回款_元','未收_元','超收_元','逾期天数','回款源行','复核说明'],...r.inv.map(f=>[r.cutoff,f.row,f.id,f.order,f.cust,f.issued,f.due,f.ccy,f.raw,f.status,fmt(f.paid),f.balance===null?'':fmt(Math.max(f.balance,0)),f.balance===null?'':fmt(Math.max(-f.balance,0)),f.days,f.links.map(p=>p.row).join(' / '),f.err.join('；')||f.notice||''])]:[['截止日','回款源行','流水号','发票号','客户编码','回款日','币种','回款原值','处理结果','复核说明'],...r.pay.map(p=>[r.cutoff,p.row,p.pid,p.id,p.cust,p.day,p.ccy,p.raw,p.status,p.err.join('；')])];
+  return csv(rows);
+ }
+ function byChannel(inv, pairs=[]){
+  const map=new Map(),groups=new Map();
+  for(const [order,channel] of pairs){
+   if(!idok(order)||!channel||channel.length>80||/[\u0000-\u001F]/.test(channel)||channel==='未映射')throw Error('渠道表有无效订单号、渠道为空或使用了保留名称“未映射”。');
+   if(map.has(order)&&map.get(order)!==channel)throw Error('同一订单对应多个渠道，映射冲突。请先核实 '+order+'。');
+   map.set(order,channel);
+  }
+  for(const f of inv){
+   const channel=map.get(f.order)||'未映射';
+   if(!groups.has(channel))groups.set(channel,{channel,due:0,over:0,review:0,total:0});
+   const g=groups.get(channel);g.total++;
+   if(f.status==='待复核'||f.balance==null){g.review++;continue}
+   g.due+=Math.max(0,f.balance);g.over+=Math.max(0,-f.balance);
+  }
+  return Array.from(groups.values()).sort((a,b)=>b.due-a.due||b.total-a.total||(a.channel<b.channel?-1:a.channel>b.channel?1:0));
+ }
+ function channelsReport(r){
+  return csv([['截止日','渠道','发票张数','待复核张数','未收_元','超收_元'],...r.groups.map(g=>[r.cutoff,g.channel,g.total,g.review,fmt(g.due),fmt(g.over)])]);
+ }
+ function summary(st,groups){
+  const dealer=groups.find(g=>g.channel==='经销');
+  return {paid:st.paid,due:st.due,late:st.late,over:st.over,review:st.review,
+   quarantine:st.quarantine,future:st.future,dealerDue:dealer?.due??null,cause:null,nextDayCash:null};
+ }
+ // Optional control figures come independently from the source system.
+ function controls(r,ref){
+  const checks=[
+   ['ni','发票行数',r.st.total],['np','流水行数',r.st.receipts],
+   ['ti','发票原始总额',r.inv,'amount'],['tp','流水原始总额',r.pay,'n']
+  ];
+  let checked=0;
+  for(const [key,label,rows,field] of checks){
+   const raw=String(ref[key]??'').trim();if(!raw)continue;
+   let value,expected;
+   if(field){
+    if(!/^(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/.test(raw))throw Error(label+'请按元填写，最多两位小数，不加千位分隔符。');
+    const [a,b='']=raw.split('.');expected=Number(a)*100+Number(b.padEnd(2,'0'));
+    if(rows.some(x=>x.ccy!=='CNY'||x[field]===null))throw Error(label+'含有外币或无效金额，无法校验总额，请核实原表。');
+    value=rows.reduce((sum,x)=>sum+x[field],0);
+   }else{
+    if(!/^(?:0|[1-9]\d{0,4})$/.test(raw))throw Error(label+'请填写非负整数。');
+    value=rows;expected=Number(raw);
+   }
+   if(expected!==value)throw Error(label+'与来源不符。填写值 '+raw+'，文件实际 '+(field?fmt(value):value)+'。请核对导出范围后重试。');
+   checked++;
+  }
+  return checked;
+ }
+ return {I,P,C,run,parse,money,dt,fmt,csv,report,byChannel,channelsReport,summary,controls};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Reconcile;
+</script>
+<script id="interface">
+"use strict";
+const $=s=>document.getElementById(s), txt=(k,s)=>$(k).textContent=s;
+const sample={i:"发票号,订单号,客户编码,开票日,到期日,应收金额,币种\nF001,O001,C01,2026-11-01,2026-11-15,1200,CNY\nF002,O002,C02,2026-11-01,2026-11-15,3600,CNY\nF003,O003,C03,2026-11-01,2026-11-15,2500,CNY\nF004,O004,C04,2026-11-01,2026-12-10,3000,CNY\nF005,O005,C05,2026-11-01,2026-11-15,800,CNY\nF006,O006,C06,2026-11-01,2026-11-15,1800,CNY\nF007,O007,C07,2026-11-01,2026-11-15,700,CNY\nF008,O008,C08,2026-11-01,2026-11-15,600,CNY\n",p:"流水号,发票号,客户编码,回款日,回款金额,币种\nR01,F001,C01,2026-11-10,1200,CNY\nR02,F002,C02,2026-11-10,1600,CNY\nR03,F002,C02,2026-11-10,2000,CNY\nR04,F003,C03,2026-11-10,1500,CNY\nR05,F005,C05,2026-11-10,900,CNY\nR06,F006,C06,2026-11-10,1800,CNY\nR06,F006,C06,2026-11-10,1800,CNY\nR07,F007,C99,2026-11-10,700,CNY\nR08,F009,C09,2026-11-10,540,CNY\nR09,F008,C08,2026-12-02,600,CNY\n",c:"订单号,渠道\nO001,直销\nO002,经销\nO003,直销\nO004,经销\nO005,线上\nO006,直销\nO007,经销\nO008,线上\n"};let result=null,tab='inv',page=0,isDemo=true,gen=0;const rev={i:0,p:0,c:0};const inputs=["i","p","c"],refKeys=["ni","np","ti","tp"],pending=new Set(),failed=new Set();const size=60;
+function money(n){return n==null?'—':(n/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function el(t,v,c){let a=document.createElement(t);a.textContent=v;if(c)a.className=c;return a}
+function save(name,s){let u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));let a=el('a','');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+function invalidate(){result=null;$('results').hidden=true;for(const id of ['summaryText','mapping','breakdown','period','tiles','hint','balance','body','count','page'])$(id).replaceChildren();$('query').value='';txt('msg','');$('ack').checked=false}
+function localDate(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function setup(demo){
+ gen++;pending.clear();failed.clear();invalidate();isDemo=demo;for(const k of refKeys)$(k).value='';$('sourceCheck').open=false;
+ for(let k of inputs){$(k).value=demo?sample[k]:'';$(k+'file').value='';$(k+'det').open=false;txt(k+'src',demo?'内置样例 · '+(k==='i'?'8 张发票':k==='p'?'10 笔回款':'8 个订单 · 3 个渠道'):(k==='c'?'可留空 · 订单号、渠道':'请选择 UTF-8 CSV 或粘贴带表头的数据'))}
+ $('cut').value=demo?'2026-11-30':localDate();$('ack').checked=demo;txt('mode',demo?'模拟样例':'本地导入');if(demo)processData()
+}
+function edit(k){pending.delete(k);failed.delete(k);if(isDemo){for(const name of refKeys)$(name).value="";isDemo=false;txt('mode','自有数据');for(const other of inputs)if(other!==k){$(other).value='';txt(other+'src',other==='c'?'可留空 · 订单号、渠道':'样例已移除，请导入配套数据')}$('cut').value=localDate()}invalidate()}
+for(const k of inputs){
+ $(k).oninput=()=>{rev[k]++;edit(k);txt(k+'src','已编辑 · 请确认表头与内容')};
+ $(k+'tpl').onclick=()=>save(k==='i'?'invoices_template.csv':k==='p'?'payments_template.csv':'channels_template.csv',Reconcile.csv([k==='i'?Reconcile.I:k==='p'?Reconcile.P:Reconcile.C]));
+ $(k+'file').onchange=async ev=>{
+  let f=ev.target.files[0];if(!f)return;const v=gen, ticket=++rev[k];edit(k);pending.add(k);$(k).value='';txt(k+'src','正在读取…');ev.target.value='';
+  try{if(!/\.(csv|tsv|txt)$/i.test(f.name)||f.size>12582912)throw Error('请选用不超过 12 MB 的 CSV UTF-8 文件。');
+   const data=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if(v!==gen||ticket!==rev[k])return;
+   pending.delete(k);if(!data.trim())throw Error('empty');$(k).value=data;txt(k+'src',f.name+' · '+(f.size/1024).toFixed(1)+' KB');invalidate()
+  }catch(e){if(v!==gen||ticket!==rev[k])return;pending.delete(k);failed.add(k);txt(k+'src','导入失败，请重新选择或清空重来');txt('msg','无法读取文件，请用 CSV UTF-8 或粘贴 Excel 区域。')}
+ }
+}
+$('demo').onclick=()=>setup(true);$('reset').onclick=()=>setup(false);$('cut').oninput=()=>{invalidate();$('ack').checked=isDemo};
+$('ack').onchange=()=>{if(!$('ack').checked)invalidate()};
+for(const key of refKeys)$(key).oninput=()=>{invalidate();$('ack').checked=isDemo};
+$('start').onclick=processData;
+function processData(){
+ const ok=$('ack').checked;invalidate();$('ack').checked=ok;
+ try{
+ if(pending.size)throw Error('文件还在读取，请等待完成。');
+ if(failed.size)throw Error('存在导入失败的文件，请重新选择、粘贴有效数据或清空重来。');
+ if(!$('i').value.trim()||!$('p').value.trim())throw Error('请同时提供两张表。确实没有回款时仅保留回款表头。');
+ if(!ok)throw Error('核对前请确认数据范围及付款客户来源。');
+ result=Reconcile.run($('i').value,$('p').value,$('cut').value);
+ const s=result.st;
+ result.checked=Reconcile.controls(result,Object.fromEntries(refKeys.map(k=>[k,$(k).value])));
+ const pairs=$('c').value.trim()?Reconcile.parse($('c').value,'C').map(row=>row.v):[];
+ const groups=result.groups=Reconcile.byChannel(result.inv,pairs);
+ for(const key of ['total','review','due','over'])if(groups.reduce((sum,g)=>sum+g[key],0)!==s[key])throw Error('渠道余额与总账不符。');
+ drawChannels(result,pairs);
+ drawSummary(result);
+ $('results').hidden=false;
+ txt('period',(isDemo?'样例数据':'本地数据')+'　截至 '+result.cutoff+'　共 '+s.total+' 张发票、'+s.receipts+' 笔回款　 /　金额单位为人民币元');
+ const cards=[['纳入应收',s.base,(s.total-s.review)+' 张可计算'],['计入回款',s.paid,s.cleared+' 张已对平'],['未收余额',s.due,'其中逾期 '+money(s.late)],['超收金额',s.over,'单独列示，不抵欠款']];
+ $('tiles').replaceChildren(...cards.map(([a,b,c])=>{let d=el('div','','tile');d.append(el('span',a),el('strong',money(b)),el('small',c));return d}));
+ const repeat=result.inv.filter(x=>x.notice).length;
+ $('hint').className='hint'+(s.review||s.quarantine||repeat?'':' normal');
+ txt('hint','待复核 '+s.review+' 张发票、'+s.quarantine+' 笔流水（两者有重叠）。隔离可计价回款 '+money(s.isolated)+' 元，另有 '+s.invalid+' 笔金额或币种无效。跨期 '+s.future+' 笔，共 '+money(s.outside)+' 元。'+(s.review||s.quarantine?'请先在回款去向中排查，再核对发票。':'请核对导入范围并人工确认。'));
+ txt('balance','可计价回款 '+money(s.known)+' = 计入 '+money(s.paid)+' ＋ 隔离 '+money(s.isolated)+' ＋ 跨期 '+money(s.outside)+' 元。');
+ if(repeat)$('hint').append(' 另有 '+repeat+' 张票存在同日同额不同流水号。已逐笔计入，请复核原始银行凭证。');
+ switchTab('inv');
+ }catch(e){invalidate();txt('msg',e.message)}
+}
+function drawSummary(r){
+ const z=Reconcile.summary(r.st,r.groups);
+ const dealer=z.dealerDue===null?'未知（缺少经销映射）':money(z.dealerDue)+' 元';
+ const unmapped=r.groups.find(g=>g.channel==='未映射')?.total||0;
+ const control=r.checked===4?'来源控制数 4/4 一致':'来源控制数已核验 '+r.checked+'/4 项，存在未核范围';
+ const message=[
+  (isDemo?'模拟数据 · ':'')+'截至 '+r.cutoff+'　人民币元　·　'+control+'。',
+  '计入回款 '+money(z.paid)+'，未收 '+money(z.due)+'，其中逾期 '+money(z.late)+'。超收 '+money(z.over)+'，不抵扣其他欠款。',
+  '待复核发票 '+z.review+' 张，隔离流水 '+z.quarantine+' 笔，跨期流水 '+z.future+' 笔。经销未收 '+dealer+'。'+(unmapped?'尚有 '+unmapped+' 张发票未映射渠道。':''),
+  '责任原因未知，明日回款未知。仅供人工复核，不据此自动记账或催收。'
+ ];
+ if(r.inv.some(x=>x.notice))message.push('存在同日同额、不同流水号的回款，请复核银行凭证。');
+ txt('summaryText',message.join('\n'));
+}
+$('outSummary').onclick=()=>{
+ if(!result)return;const link=el('a','');
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+$('summaryText').textContent+'\n'],{type:'text/plain;charset=utf-8'}));
+ link.href=url;link.download='经营摘要-'+result.cutoff+'.txt';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)
+};
+function drawChannels(r,pairs){
+ const orderSet=new Set(r.inv.map(f=>f.order)),unmatched=r.groups.find(x=>x.channel==='未映射')?.total||0;
+ const extra=new Set(pairs.filter(([k])=>!orderSet.has(k)).map(([k])=>k)).size;
+ txt('mapping','已映射 '+(r.st.total-unmatched)+' / '+r.st.total+' 张发票　·　未映射 '+unmatched+' 张　·　待复核票不计金额'+(extra?'　·　另有 '+extra+' 个订单无对应发票':''));
+ const body=$('breakdown'),frag=document.createDocumentFragment();
+ for(const g of r.groups){
+  const tr=el('tr',''),cell=el('td','','share'),base=el('div','','barLabel'),track=el('div','','track'),bar=el('i','');
+  const pct=r.st.due?100*g.due/r.st.due:0;bar.style.width=pct+'%';track.append(bar);
+  base.append(track,el('span',r.st.due?pct.toFixed(1)+'%':'—'));cell.append(base);
+  tr.append(el('td',g.channel),el('td',g.total,'num'),el('td',g.review,'num'),el('td',money(g.due),'num'),cell,el('td',money(g.over),'num'));frag.append(tr)
+ }
+ body.replaceChildren(frag);
+}
+$('outc').onclick=()=>{if(result)save('渠道汇总-'+result.cutoff+'.csv',Reconcile.channelsReport(result))};
+for(const [button,k] of [['flagI','inv'],['flagP','pay']])$(button).onclick=()=>{
+ if(!result)return;switchTab(k);$('filter').value='待复核';show();$('detail').scrollIntoView({block:'start'})
+};
+function switchTab(k){
+ tab=k;page=0;$('query').value='';$('inv').className=k==='inv'?'on':'';$('pay').className=k==='pay'?'on':'';
+ const opts=k==='inv'?['全部状态','待复核','同日同额','逾期','部分回款','未回款','超收','已对平']:['全部状态','待复核','跨期','计入'];
+ $('filter').replaceChildren(...opts.map(v=>el('option',v)));$('filter').value=opts[0];show()
+}
+function show(){
+ if(!result)return;
+ const i=tab==='inv',q=$('query').value.toLowerCase().trim(),k=$('filter').value;
+ const a=result[tab].filter(r=>(k==='全部状态'||k===r.status||(k==='同日同额'&&r.notice)||(k==='逾期'&&r.days>0))&&[r.id,r.order,r.cust,r.pid].some(v=>v&&v.toLowerCase().includes(q)));
+ let tr=el('tr',''),labels=i?['源行','发票号','客户','状态','应收','纳入回款','未收 / 超收','逾期天数','回款源行或复核原因']:['源行','流水号','发票号','客户','回款日','原值','币种','处理结果','说明'];
+ const numeric=j=>i?j>=4&&j<=7:j===5;
+ labels.forEach((v,j)=>tr.append(el('th',v,numeric(j)?'num':'')));$('thead').replaceChildren(tr);
+ const list=a.slice(page*size,(page+1)*size).map(r=>{
+  const tr=el('tr',''),balance=r.balance==null?'—':(r.balance<0?'超 ':'')+money(Math.abs(r.balance));
+  const values=i?[r.row,r.id,r.cust,r.status,r.ccy==='CNY'?money(r.amount):'—',money(r.paid),balance,r.days??'—',r.err.join('；')||r.notice||r.links.map(l=>l.row+' '+l.status).join('，')||'没有关联流水']:[r.row,r.pid,r.id,r.cust,r.day,r.raw,r.ccy,r.status,r.err.join('；')||(r.status==='跨期'?'截止日后回款':'已计入对应发票')];
+  values.forEach((v,j)=>{const td=el('td',v,numeric(j)?'num':'');if(j===(i?3:7))td.replaceChildren(el('span',v,'pill '+(v==='待复核'?'red':v==='已对平'||v==='计入'?'':v==='跨期'?'gray':'amber')));tr.append(td)});return tr});
+ $('body').replaceChildren(...list);txt('count',a.length+' 条记录');txt('page',(page+1)+' / '+Math.max(1,Math.ceil(a.length/size)));$('prev').disabled=!page;$('next').disabled=(page+1)*size>=a.length
+}
+$('filter').onchange=$('query').oninput=()=>{page=0;show()};$('prev').onclick=()=>{page--;show()};$('next').onclick=()=>{page++;show()};
+for(const k of ['inv','pay']){$(k).onclick=()=>switchTab(k);$(k==='inv'?'outi':'outp').onclick=()=>{if(result)save((isDemo?'样例-':'')+(k==='inv'?'发票核对-':'回款去向-')+result.cutoff+'.csv',Reconcile.report(result,k))}}
+setup(true);
+</script>
+</body></html>

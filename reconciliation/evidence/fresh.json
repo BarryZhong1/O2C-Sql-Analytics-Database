@@ -1,0 +1,69 @@
+{
+  "sha256": "28f4f957509e2368a0faca9e18314d1fa947773ed773fcceefe42ebeebdf205b",
+  "batches": [
+    {
+      "seed": 34171,
+      "input_hash": "a29f1c10f92e0da892800c76c2ab6425fe7130c773602ba6d72e5c428a2d2d9f",
+      "invoices": 600,
+      "receipts": 750,
+      "groups": 4,
+      "statuses": {
+        "已对平": 100,
+        "部分回款": 100,
+        "超收": 50,
+        "未回款": 150,
+        "待复核": 200
+      },
+      "false_clears": 0,
+      "difference_cents": 0
+    },
+    {
+      "seed": 81649,
+      "input_hash": "9b3dcf521756ac5ff467ac979f4cd7d5b941f5806c232f34b6ea873992e25471",
+      "invoices": 600,
+      "receipts": 750,
+      "groups": 4,
+      "statuses": {
+        "已对平": 100,
+        "部分回款": 100,
+        "超收": 50,
+        "未回款": 150,
+        "待复核": 200
+      },
+      "false_clears": 0,
+      "difference_cents": 0
+    },
+    {
+      "seed": 297523,
+      "input_hash": "d5cd5c86897164920ec142baf3fe9893b3efe45079021c7fd597d89cab8c94ac",
+      "invoices": 600,
+      "receipts": 750,
+      "groups": 4,
+      "statuses": {
+        "已对平": 100,
+        "部分回款": 100,
+        "超收": 50,
+        "未回款": 150,
+        "待复核": 200
+      },
+      "false_clears": 0,
+      "difference_cents": 0
+    },
+    {
+      "seed": 850329,
+      "input_hash": "8c0dc919ec105db01dd586049545748c4dc8f9e6d6412f7b6086d438e524b6cf",
+      "invoices": 600,
+      "receipts": 750,
+      "groups": 4,
+      "statuses": {
+        "已对平": 100,
+        "部分回款": 100,
+        "超收": 50,
+        "未回款": 150,
+        "待复核": 200
+      },
+      "false_clears": 0,
+      "difference_cents": 0
+    }
+  ]
+}

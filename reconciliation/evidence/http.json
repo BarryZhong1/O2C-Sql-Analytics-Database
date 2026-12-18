@@ -1,0 +1,27 @@
+[
+  [
+    "GET",
+    "/",
+    200
+  ],
+  [
+    "GET",
+    "/health",
+    200
+  ],
+  [
+    "GET",
+    "/demo/walkthrough",
+    200
+  ],
+  [
+    "GET",
+    "/reconcile",
+    200
+  ],
+  [
+    "POST",
+    "/reconcile",
+    405
+  ]
+]

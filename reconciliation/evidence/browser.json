@@ -1,0 +1,61 @@
+{
+  "mode": "full",
+  "sha256": "28f4f957509e2368a0faca9e18314d1fa947773ed773fcceefe42ebeebdf205b",
+  "requests": [],
+  "errors": [],
+  "tests": [
+    "A controls",
+    "mapped A + R06 twice + F007 identity mismatch",
+    "A controls",
+    "A controls",
+    "absent, partial + quoted duplicate, conflict, empty name, clear, aliases",
+    "eight summary measures, no IDs, unknown cause and next-day cash",
+    "A controls",
+    "source counts + totals, penny discrepancy, truncated extract, stale summary cleared",
+    "A controls",
+    "missing vs genuine zero dealer amount, invalid channel encoding, clear and restore",
+    "void marker rejected before calculation, equal-amount advisory",
+    "A controls",
+    "pending upload blocked, late stale file ignored, unchecked inputs rejected"
+  ],
+  "grades": [
+    {
+      "batch": "A",
+      "invoices_ok": 8,
+      "invoices": 8,
+      "payments_ok": 10,
+      "payments": 10,
+      "false_clear": 0,
+      "missed_clear": 0,
+      "total_abs_error_cents": 0,
+      "invalid_or_missing_fields": 0,
+      "pass": true
+    },
+    {
+      "batch": "C",
+      "invoices_ok": 12,
+      "invoices": 12,
+      "payments_ok": 16,
+      "payments": 16,
+      "false_clear": 0,
+      "missed_clear": 0,
+      "total_abs_error_cents": 0,
+      "invalid_or_missing_fields": 0,
+      "pass": true
+    },
+    {
+      "batch": "B",
+      "invoices_ok": 12,
+      "invoices": 12,
+      "payments_ok": 16,
+      "payments": 16,
+      "false_clear": 0,
+      "missed_clear": 0,
+      "total_abs_error_cents": 0,
+      "invalid_or_missing_fields": 0,
+      "pass": true
+    }
+  ],
+  "browser": "159.0.8154.112",
+  "pass": true
+}

@@ -1,0 +1,26 @@
+{
+  "unmodified": {
+    "batch": "B",
+    "invoices_ok": 12,
+    "invoices": 12,
+    "payments_ok": 16,
+    "payments": 16,
+    "false_clear": 0,
+    "missed_clear": 0,
+    "total_abs_error_cents": 0,
+    "invalid_or_missing_fields": 0,
+    "pass": true
+  },
+  "injected_fault": {
+    "batch": "B",
+    "invoices_ok": 11,
+    "invoices": 12,
+    "payments_ok": 16,
+    "payments": 16,
+    "false_clear": 1,
+    "missed_clear": 0,
+    "total_abs_error_cents": 0,
+    "invalid_or_missing_fields": 0,
+    "pass": false
+  }
+}

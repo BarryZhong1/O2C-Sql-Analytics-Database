@@ -81,6 +81,20 @@ def analyst_ui() -> HTMLResponse:
     return HTMLResponse(UI_PATH.read_text(encoding="utf-8"))
 
 
+@app.get("/reconcile", response_class=HTMLResponse)
+def reconcile_page() -> HTMLResponse:
+    """Serve the same standalone page used offline. No transaction inputs here."""
+    page = UI_PATH.with_name("O2C-Check.html")
+    if not page.is_file():
+        raise HTTPException(status_code=404, detail="reconciliation page unavailable")
+    return HTMLResponse(content=page.read_bytes(), headers={
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    })
+
+
 @app.get("/demo/walkthrough", response_class=HTMLResponse)
 def guided_walkthrough() -> HTMLResponse:
     """Static recorded Scenario V1 trace for user education; no live SQL/model calls."""

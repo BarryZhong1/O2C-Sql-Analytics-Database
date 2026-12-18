@@ -1,0 +1,6 @@
+/results/
+/checks-*/
+/practice/large_*.csv
+__pycache__/
+node_modules/
+.DS_Store

@@ -1,0 +1,203 @@
+{
+  "mode": "speed",
+  "sha256": "28f4f957509e2368a0faca9e18314d1fa947773ed773fcceefe42ebeebdf205b",
+  "requests": [],
+  "errors": [],
+  "tests": [],
+  "grades": [],
+  "browser": "159.0.8154.112",
+  "perf": {
+    "method": "start button activation through two animation frames, files preloaded, no export",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "linux x64",
+    "viewport": {
+      "width": 1420,
+      "height": 970
+    },
+    "warmups": [
+      {
+        "ms": 203.7,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 182.2,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      }
+    ],
+    "measured": [
+      {
+        "ms": 191.2,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 116.8,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 200,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 117.4,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 118.3,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 149.9,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 126.3,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.8,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.9,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.6,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 86.9,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.9,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 116.5,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 134.9,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 100.8,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.7,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.8,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.9,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 99.5,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      },
+      {
+        "ms": 102.2,
+        "total": 10000,
+        "receipts": 11400,
+        "cleared": 7200,
+        "quarantine": 1500,
+        "rendered": true
+      }
+    ],
+    "failed_trials": [],
+    "p95_ms": 191.2,
+    "median_ms": 101.5,
+    "max_ms": 200
+  },
+  "pass": true
+}

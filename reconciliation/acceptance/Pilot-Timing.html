@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>O2C · 试用计时记录</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.65 system-ui,"PingFang SC",sans-serif;margin:0;color:#183748;background:#f1f6f7;font-variant-numeric:tabular-nums}
+main{width:min(930px,94%);margin:4vh auto;padding:clamp(16px,4vw,42px);background:white;border-top:6px solid #12695c;box-shadow:0 6px 30px #2345a010}
+h1{font-size:28px;line-height:1.3;margin:8px 0 12px}h2{font-size:18px;margin:24px 0 10px}
+b,small{font-weight:700;color:#0a6b60}small{letter-spacing:.7px}p{margin:10px 0}.pane{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;min-width:570px}td,th{padding:9px 7px;border-bottom:1px solid #d5e1e4}thead{background:#eff6f5;font-size:14px}
+th:first-child{width:20%}th:last-child{width:12%}input[type=text]{border:1px solid #abc3ca;border-radius:4px;background:#fcfefe;width:100%;font:inherit;padding:5px;min-width:68px;color:#112b38}
+input[aria-invalid=true]{outline:2px solid #b36a16}input[type=checkbox]{accent-color:#096d61;width:17px;height:17px;vertical-align:middle}
+#out{background:#e6f6ef;padding:15px 18px;color:#0f5c52;font-weight:600;margin:16px 0;white-space:pre-line}
+button{background:#095d54;color:white;font:inherit;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;margin-right:12px}
+button:disabled{opacity:.5;cursor:default}button+button{background:#e8eff0;color:#16394b}label{display:block;margin:9px 0}
+.tip{font-size:13px;color:#4e606b} @media print{body,main{background:white;box-shadow:none;width:100%;margin:0}button{display:none}input[type=text]{border:0}.pane{overflow:visible}}
+</style></head>
+<body><main><small>O2C　/　07　人工验收　·　仅限模拟数据</small>
+<h1>和手工对账相比，实际用了多久？</h1>
+<p>每次从打开相同的原始副本计时，直到交付两份全量明细并说明复核原因。A 组先手工、后工具，B 组顺序相反。关掉上次结果。另找一位首次使用者做独立上手测试，避免把练习时间混入对照。</p>
+<h2>01　逐项填写实际秒数</h2><p class="tip">计时器可用手机秒表。只填整数秒，四舍五入。未发生的环节可填 0，未测请留空。每轮总时间须大于零。</p>
+<div class="pane"><table><thead><tr><th>顺序与方法</th><th>准备</th><th>核对</th><th>纠错</th><th>导出</th><th>合计（秒）</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>02　先核对结果，再比较耗时</h2>
+<label><input id="same" type="checkbox"> 四次的截止日、输入范围和交付要求相同，全部使用模拟数据。</label>
+<label><input id="right" type="checkbox"> 已逐项核对 A 组 18 行、B 组 28 行。没有误判结清、漏行、未解释金额差异或异常外发。</label>
+<div id="out" role="status"></div>
+<button id="save" disabled>导出对照 CSV</button><button id="print">打印或保存草稿</button>
+<p class="tip">变化率 = 100 ×（1 − 工具总秒数 ÷ 手工总秒数）。负数表示使用工具更慢。重复同组数据可能带来熟悉效应。本表不代表企业实际收益或数据使用授权。刷新页面可能丢失记录，请自行保存。</p>
+</main><script>
+const qs=id=>document.getElementById(id), order=['A 手工','A 工具','B 工具','B 手工'],fields=['准备','核对','纠错','导出'];
+const rows=order.map((name,n)=>{
+ const tr=qs('rows').insertRow();tr.insertCell().textContent=(n+1)+'　'+name;
+ const inputs=fields.map(f=>{const el=document.createElement('input');el.type='text';el.inputMode='numeric';el.autocomplete='off';el.maxLength=7;el.setAttribute('aria-label',name+f+'秒');tr.insertCell().append(el);return el});
+ return {name,inputs,total:tr.insertCell()};
+});
+function update(){
+ let done=0,invalid=false;const sums=[],data=[];
+ for(const r of rows){
+  let s=0,ok=true;const line=[r.name];
+  for(const el of r.inputs){
+   const v=el.value.trim(),valid=/^\d{1,7}$/.test(v);
+   el.setAttribute('aria-invalid',v&&!valid?'true':'false');
+   if(valid){s+=Number(v);done++;line.push(Number(v))}else{ok=false;if(v)invalid=true}
+  }
+  if(ok&&s===0)invalid=true;
+  r.total.textContent=ok?String(s):'—';sums.push(s);data.push([...line,s]);
+ }
+ const ready=done===16&&!invalid&&qs('same').checked&&qs('right').checked;
+ qs('save').disabled=!ready;
+ const msg=qs('out');
+ if(!ready){
+  msg.textContent=invalid?'请检查数字格式与总时长。':done<16?'已填 '+done+' / 16 项。待实测后计算。':'请确认两项核查结果。若有差异，请暂停试用并保留记录。';return null;
+ }
+ const pct=(manual,tool)=>(100*(1-tool/manual)).toFixed(1)+'%',a=pct(sums[0],sums[1]),b=pct(sums[3],sums[2]);
+ msg.textContent='A 组工时减少率　'+a+'　　B 组工时减少率　'+b+'\n两组结果请分别说明。负值代表工具耗时更长。';
+ return [['实测轮次',...fields,'总秒数','工时减少率'],...data.map((line,i)=>[...line,i===1?a:i===2?b:''])];
+}
+document.addEventListener('input',update);window.addEventListener('pageshow',update);
+qs('save').onclick=()=>{const data=update();if(!data)return;const a=document.createElement('a');a.download='O2C-pilot-timing.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+qs('print').onclick=()=>window.print();update();
+</script></body></html>
