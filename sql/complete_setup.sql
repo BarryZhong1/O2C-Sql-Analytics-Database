@@ -359,73 +359,107 @@ GROUP BY o.order_id, o.order_ts, c.name, c.segment, c.region,
 
 -- Customer Analytics View - Customer performance and behavior
 CREATE VIEW vw_customer_analytics AS
-SELECT 
+SELECT
     c.customer_id,
     c.name AS customer_name,
     c.segment,
     c.region,
     c.payment_terms,
     c.credit_limit,
-    -- Order activity metrics
-    COUNT(DISTINCT o.order_id) AS total_orders,
-    COALESCE(SUM(oi.qty * oi.unit_price - oi.discount), 0) AS total_revenue,
-    COALESCE(AVG(oi.qty * oi.unit_price - oi.discount), 0) AS avg_order_value,
-    -- Customer lifecycle
-    MIN(o.order_ts) AS first_order_date,
-    MAX(o.order_ts) AS last_order_date,
-    DATEDIFF(MAX(o.order_ts), MIN(o.order_ts)) AS customer_lifetime_days,
-    -- Payment behavior analysis
-    AVG(DATEDIFF(pay.payment_ts, inv.due_date)) AS avg_payment_delay_days,
-    -- Return behavior
-    COALESCE(COUNT(DISTINCT ret.return_id), 0) AS total_returns,
-    COALESCE(SUM(ret.refund_amount), 0) AS total_refunds
+    COALESCE(oa.total_orders, 0) AS total_orders,
+    COALESCE(oa.total_revenue, 0) AS total_revenue,
+    COALESCE(1.0 * oa.total_revenue / NULLIF(oa.total_orders, 0), 0) AS avg_order_value,
+    COALESCE(oa.total_gross_profit, 0) AS total_gross_profit,
+    oa.first_order_date,
+    oa.last_order_date,
+    DATEDIFF(oa.last_order_date, oa.first_order_date) AS customer_lifetime_days,
+    pa.avg_payment_delay_days,
+    COALESCE(ra.total_returns, 0) AS total_returns,
+    COALESCE(ra.total_refunds, 0) AS total_refunds
 FROM customers c
-LEFT JOIN orders o ON c.customer_id = o.customer_id
-LEFT JOIN order_items oi ON o.order_id = oi.order_id
-LEFT JOIN products p ON oi.product_id = p.product_id
-LEFT JOIN invoices inv ON o.order_id = inv.order_id
-LEFT JOIN payments pay ON inv.invoice_id = pay.invoice_id
-LEFT JOIN returns ret ON o.order_id = ret.order_id
-GROUP BY c.customer_id, c.name, c.segment, c.region, c.payment_terms, c.credit_limit;
+LEFT JOIN (
+    SELECT o.customer_id,
+           COUNT(*) AS total_orders,
+           SUM(COALESCE(v.net_amount, 0)) AS total_revenue,
+           SUM(COALESCE(v.gross_profit, 0)) AS total_gross_profit,
+           MIN(o.order_ts) AS first_order_date,
+           MAX(o.order_ts) AS last_order_date
+    FROM orders o
+    LEFT JOIN vw_order_summary v ON v.order_id = o.order_id
+    GROUP BY o.customer_id
+) oa ON oa.customer_id = c.customer_id
+LEFT JOIN (
+    SELECT o.customer_id,
+           AVG(DATEDIFF(pay.payment_ts, inv.due_date)) AS avg_payment_delay_days
+    FROM orders o
+    JOIN invoices inv ON inv.order_id = o.order_id
+    JOIN payments pay ON pay.invoice_id = inv.invoice_id
+    GROUP BY o.customer_id
+) pa ON pa.customer_id = c.customer_id
+LEFT JOIN (
+    SELECT o.customer_id,
+           COUNT(*) AS total_returns,
+           SUM(ret.refund_amount) AS total_refunds
+    FROM orders o
+    JOIN returns ret ON ret.order_id = o.order_id
+    GROUP BY o.customer_id
+) ra ON ra.customer_id = c.customer_id;
 
 -- Product Performance View - Sales and inventory analysis
 CREATE VIEW vw_product_performance AS
-SELECT 
+SELECT
     p.product_id,
     p.sku,
     p.category,
     p.unit_cost,
     p.list_price,
     p.safety_stock,
-    -- Current inventory status
-    SUM(i.on_hand_qty) as total_on_hand,
-    SUM(i.reserved_qty) as total_reserved,
-    SUM(i.on_hand_qty - i.reserved_qty) as total_available,
-    -- Sales performance
-    COALESCE(COUNT(DISTINCT oi.order_id), 0) AS orders_count,
-    COALESCE(SUM(oi.qty), 0) AS total_qty_sold,
-    COALESCE(SUM(oi.qty * oi.unit_price), 0) AS gross_revenue,
-    COALESCE(SUM(oi.discount), 0) AS total_discounts,
-    COALESCE(SUM(oi.qty * oi.unit_price - oi.discount), 0) AS net_revenue,
-    COALESCE(SUM(oi.qty * (oi.unit_price - p.unit_cost)), 0) AS gross_profit,
-    -- Performance metrics
-    CASE 
-        WHEN SUM(oi.qty * oi.unit_price) > 0 
-        THEN ROUND(SUM(oi.qty * (oi.unit_price - p.unit_cost)) / SUM(oi.qty * oi.unit_price) * 100, 2)
-        ELSE NULL 
-    END AS gross_margin_pct,
-    -- Return analysis
-    COALESCE(SUM(ret.qty), 0) AS total_returns,
-    CASE 
-        WHEN SUM(oi.qty) > 0 
-        THEN ROUND(COALESCE(SUM(ret.qty), 0) / SUM(oi.qty) * 100, 2)
-        ELSE 0 
-    END AS return_rate_pct
+    stock.total_on_hand AS total_on_hand,
+    stock.total_reserved AS total_reserved,
+    stock.total_available AS total_available,
+    stock.total_on_hand AS on_hand_qty,
+    stock.total_reserved AS reserved_qty,
+    stock.total_available AS available_qty,
+    COALESCE(s.orders_count, 0) AS orders_count,
+    COALESCE(s.total_qty_sold, 0) AS total_qty_sold,
+    COALESCE(s.gross_revenue, 0) AS gross_revenue,
+    COALESCE(s.total_discounts, 0) AS total_discounts,
+    COALESCE(s.net_revenue, 0) AS net_revenue,
+    COALESCE(s.gross_profit, 0) AS gross_profit,
+    ROUND(100.0 * s.gross_profit / NULLIF(s.gross_revenue, 0), 2) AS gross_margin_pct,
+    CASE WHEN stock.total_on_hand > 0
+         THEN ROUND(1.0 * COALESCE(s.total_qty_sold, 0) / stock.total_on_hand, 2)
+         ELSE NULL END AS turnover_ratio,
+    COALESCE(r.total_returns, 0) AS total_returns,
+    CASE WHEN COALESCE(s.total_qty_sold, 0) > 0
+         THEN ROUND(100.0 * COALESCE(r.total_returns, 0) / s.total_qty_sold, 2)
+         ELSE 0 END AS return_rate_pct
 FROM products p
-LEFT JOIN inventory i ON p.product_id = i.product_id
-LEFT JOIN order_items oi ON p.product_id = oi.product_id
-LEFT JOIN returns ret ON p.product_id = ret.product_id
-GROUP BY p.product_id, p.sku, p.category, p.unit_cost, p.list_price, p.safety_stock;
+LEFT JOIN (
+    SELECT product_id,
+           SUM(on_hand_qty) AS total_on_hand,
+           SUM(reserved_qty) AS total_reserved,
+           SUM(on_hand_qty - reserved_qty) AS total_available
+    FROM inventory
+    GROUP BY product_id
+) stock ON stock.product_id = p.product_id
+LEFT JOIN (
+    SELECT oi.product_id,
+           COUNT(DISTINCT oi.order_id) AS orders_count,
+           SUM(oi.qty) AS total_qty_sold,
+           SUM(oi.qty * oi.unit_price) AS gross_revenue,
+           SUM(oi.discount) AS total_discounts,
+           SUM(oi.qty * oi.unit_price - oi.discount) AS net_revenue,
+           SUM(oi.qty * (oi.unit_price - pr.unit_cost)) AS gross_profit
+    FROM order_items oi
+    JOIN products pr ON pr.product_id = oi.product_id
+    GROUP BY oi.product_id
+) s ON s.product_id = p.product_id
+LEFT JOIN (
+    SELECT product_id, SUM(qty) AS total_returns
+    FROM returns
+    GROUP BY product_id
+) r ON r.product_id = p.product_id;
 
 -- Cash Flow Analysis View - AR aging and collection performance
 CREATE VIEW vw_cash_flow_analysis AS
