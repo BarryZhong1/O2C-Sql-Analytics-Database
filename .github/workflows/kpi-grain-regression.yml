@@ -1,0 +1,41 @@
+name: KPI grain regression
+on:
+  pull_request:
+    paths:
+      - "sql/complete_setup.sql"
+      - "sql/03-views/business_views"
+      - "test/kpi_grain_regression.sql"
+      - ".github/workflows/kpi-grain-regression.yml"
+      - "docker-compose.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start MySQL
+        run: docker compose up -d db
+      - name: Wait for MySQL
+        run: |
+          for attempt in {1..60}; do
+            if docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1"' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs db
+          exit 1
+      - name: Test complete setup
+        run: |
+          docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' < sql/complete_setup.sql
+          docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' < test/kpi_grain_regression.sql
+      - name: Test standalone views
+        run: |
+          docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' < sql/03-views/business_views > /tmp/standalone-views.txt
+          docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' < test/kpi_grain_regression.sql
+      - name: Shutdown
+        if: always()
+        run: docker compose down -v
