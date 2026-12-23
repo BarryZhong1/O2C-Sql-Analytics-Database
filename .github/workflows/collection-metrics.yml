@@ -1,0 +1,45 @@
+name: Collection metric contract
+on:
+  pull_request:
+    paths:
+      - "sql/05-kpi/**"
+      - "test/collection_metrics_regression.py"
+      - ".github/workflows/collection-metrics.yml"
+      - "sql/complete_setup.sql"
+      - "docker-compose.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mysql-collection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pymysql==1.1.1
+      - name: Start MySQL
+        run: docker compose up -d db
+      - name: Wait for MySQL
+        run: |
+          for attempt in {1..60}; do
+            if docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1"' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs db
+          exit 1
+      - name: Initialize and install metric contract
+        run: |
+          docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' < sql/complete_setup.sql
+          docker compose exec -T db sh -c 'mysql -h127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"' < sql/05-kpi/collection_metrics.sql
+      - name: Validate collection metrics
+        env:
+          MYSQL_PASSWORD: app_pw
+        run: python test/collection_metrics_regression.py
+      - name: Shutdown
+        if: always()
+        run: docker compose down -v
